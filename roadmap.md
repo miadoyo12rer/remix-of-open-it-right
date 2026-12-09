@@ -63,3 +63,6 @@
 - [x] Bun function starts and rejects anonymous payouts; card ownership/pricing tests pass; desktop/mobile sign-in gate checked.
 - [ ] Verify live custom card fields and payment completion (blocked: Firebase buyer session and configured Whop account required).
 - Move site database (movies, subscriptions) to Supabase; key stored server-side like payment keys. Key saved; movie copy waits for the Firebase daily limit to reset (admin Settings → copy tool).
+
+## Luganda page
+- [x] VJ strip in one swipeable row under the hero, genre pills under it, poster grid with VJ tags; verified in the preview.

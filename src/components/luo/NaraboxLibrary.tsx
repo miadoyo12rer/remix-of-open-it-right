@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { getNaraboxCatalog, getNaraboxShowAvailability } from "@/lib/narabox.functions";
 import { compactMovieGrid, mixNewestFirst, naraboxToMixed, type MixedTitle, type NaraboxKind } from "@/lib/narabox";
 import { listAllEpisodes, listLuoTitles } from "@/lib/luo";
-import { matchesVj, vjInfo, vjKey } from "@/lib/vj";
+import { availableVjs, matchesVj, vjInfo, vjKey } from "@/lib/vj";
 
 type KindFilter = "all" | "movie" | "series";
 
@@ -53,11 +53,19 @@ export function NaraboxLibrary({ vj = "" }: { vj?: string }) {
   const q = search.toLowerCase().trim();
   const items = all.filter(
     (t) => (kind === "all" || t.kind === kind) && matchesVj(t.vj, selectedVj) &&
-      (!genre || t.genre.includes(genre)) && t.title.toLowerCase().includes(q),
+      (!genre || t.genre.some((g) => g.toLowerCase().trim() === genre)) && t.title.toLowerCase().includes(q),
   );
-  const vjs = [...new Map(all.map((t) => vjInfo(t.vj)).filter((v) => !!v).map((v) => [v.key, v.name])).entries()]
-    .sort((a, b) => a[1].localeCompare(b[1]));
-  const genres = [...new Set(all.flatMap((t) => t.genre))].sort();
+  const vjs = availableVjs(all);
+  // One pill per genre, whatever the spelling on the posters ("Action" / "ACTION").
+  const genreNames = [...new Map(all.flatMap((t) => t.genre).map((g) => [g.toLowerCase().trim(), g])).values()]
+    .sort((a, b) => a.localeCompare(b));
+
+  // Newest poster each VJ owns, so every tile shows its own artwork.
+  const vjArt = new Map<string, string>();
+  for (const t of all) {
+    const k = vjKey(t.vj);
+    if (k && t.poster && !vjArt.has(k)) vjArt.set(k, t.poster);
+  }
 
   const pending = catalog.isPending;
   const failed = catalog.isError;
@@ -70,8 +78,56 @@ export function NaraboxLibrary({ vj = "" }: { vj?: string }) {
   }, [shown, items.length]);
 
   return (
-    <section className="mt-6 space-y-4">
+    <section className="mt-6 space-y-5">
       <LugandaHero items={all.filter((t) => t.poster).slice(0, 8)} />
+
+      <div className="space-y-2.5">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="text-base font-semibold text-foreground sm:text-lg">VJ</h2>
+          {selectedVj && (
+            <button type="button" onClick={() => setVj("")} className="text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">
+              Show all VJs
+            </button>
+          )}
+        </div>
+        <div className="scrollbar-none flex gap-2 overflow-x-auto px-0.5 pb-1 pt-1.5 pr-3 sm:gap-3">
+          <VjTile
+            label="All VJs"
+            count={all.length}
+            art={all.find((t) => t.poster)?.poster ?? null}
+            gradient="from-zinc-500 via-zinc-400 to-zinc-600"
+            overlay="from-zinc-950/90 via-zinc-900/50 to-transparent"
+            glow="group-hover:shadow-[0_8px_30px_-6px_rgba(255,255,255,0.25)]"
+            selected={selectedVj === ""}
+            onPick={() => setVj("")}
+          />
+          {vjs.map((v) => (
+            <VjTile
+              key={v.key}
+              label={v.name}
+              count={v.count}
+              art={vjArt.get(v.key) ?? null}
+              gradient={v.gradient}
+              overlay={v.overlay}
+              glow={v.glow}
+              selected={selectedVj === v.key}
+              onPick={() => setVj(selectedVj === v.key ? "" : v.key)}
+            />
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        <h2 className="text-base font-semibold text-foreground sm:text-lg">Genre</h2>
+        <div className="flex flex-wrap gap-x-1 gap-y-1.5">
+          <GenrePill label="All" active={genre === ""} onPick={() => setGenre("")} />
+          {genreNames.map((g) => {
+            const key = g.toLowerCase().trim();
+            return <GenrePill key={key} label={g} active={genre === key} onPick={() => setGenre(genre === key ? "" : key)} />;
+          })}
+        </div>
+      </div>
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl font-bold text-foreground">Luganda movies & series</h1>
         <div className="flex gap-1" role="group" aria-label="Title type">
@@ -82,17 +138,7 @@ export function NaraboxLibrary({ vj = "" }: { vj?: string }) {
           ))}
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-[1fr_180px_180px]">
-        <Input className="col-span-2 sm:col-span-1" aria-label="Search Luganda titles" placeholder="Search titles" value={search} onChange={(e) => setSearch(e.target.value)} />
-        <select aria-label="Filter by VJ" value={selectedVj} onChange={(e) => setVj(e.target.value)} className="h-9 min-w-0 rounded-md border border-input bg-background px-2 text-sm text-foreground">
-          <option value="">All VJs</option>
-          {vjs.map(([key, name]) => <option key={key} value={key}>{name}</option>)}
-        </select>
-        <select aria-label="Filter by genre" value={genre} onChange={(e) => setGenre(e.target.value)} className="h-9 min-w-0 rounded-md border border-input bg-background px-2 text-sm text-foreground">
-          <option value="">All genres</option>
-          {genres.map((g) => <option key={g} value={g}>{g}</option>)}
-        </select>
-      </div>
+      <Input aria-label="Search Luganda titles" placeholder="Search titles" value={search} onChange={(e) => setSearch(e.target.value)} className="max-w-sm" />
 
       {pending && (
         <div className={compactMovieGrid}>
@@ -111,6 +157,51 @@ export function NaraboxLibrary({ vj = "" }: { vj?: string }) {
       </div>
       {!pending && !items.length && !failed && <p className="text-sm text-muted-foreground">No matching titles in the loaded results.</p>}
     </section>
+  );
+}
+
+/** One VJ card in the grid under the hero: its own artwork, name and title count. */
+function VjTile({ label, count, art, gradient, overlay, glow, selected, onPick }: {
+  label: string; count: number; art: string | null; gradient: string; overlay: string; glow: string;
+  selected: boolean; onPick: () => void;
+}) {
+  return (
+    <div
+      className={`w-[150px] shrink-0 rounded-[14px] bg-gradient-to-br p-[1.5px] transition-shadow duration-300 sm:w-[200px] sm:rounded-[16px] ${gradient} ${glow} ${selected ? "ring-2 ring-brand ring-offset-2 ring-offset-background" : ""}`}
+    >
+      <button
+        type="button"
+        onClick={onPick}
+        aria-pressed={selected}
+        className="group relative block aspect-[16/9] w-full overflow-hidden rounded-[12.5px] bg-card text-left sm:rounded-[14.5px]"
+      >
+        {art ? (
+          <img src={art} alt="" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover opacity-80 transition-transform duration-500 group-hover:scale-105" />
+        ) : (
+          <div className="absolute inset-0 bg-muted" />
+        )}
+        <div className={`absolute inset-0 bg-gradient-to-r ${overlay}`} />
+        <span className="absolute inset-0 flex items-center px-3 text-[12px] font-black uppercase leading-tight tracking-wide text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)] sm:px-4 sm:text-[14px]">
+          {label}
+        </span>
+        <span className="absolute right-2 top-2 rounded-full bg-black/55 px-1.5 py-0.5 text-[10px] font-semibold text-white/90">
+          {count}
+        </span>
+      </button>
+    </div>
+  );
+}
+
+function GenrePill({ label, active, onPick }: { label: string; active: boolean; onPick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onPick}
+      aria-pressed={active}
+      className={`rounded-full px-2.5 py-0.5 text-sm transition ${active ? "bg-foreground font-semibold text-background" : "text-foreground/80 hover:text-foreground"}`}
+    >
+      {label}
+    </button>
   );
 }
 
