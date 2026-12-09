@@ -4,9 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { CardLogo } from "@/components/auth/PaymentLogos";
 import { checkWhopPayment } from "@/lib/whop.functions";
-const WhopCardFields = lazy(() => import("./WhopCardFields"));
+const WhopCheckoutEmbed = lazy(() => import("@whop/checkout/react").then((m) => ({ default: m.WhopCheckoutEmbed })));
 
-/** Site-owned card form with PCI-isolated Whop fields; hosted pages remain only for wallet checkout. */
+/** Card payments use Whop's own embedded checkout (their fields and design); wallets use the hosted page. */
 export default function WhopEmbed({
   sessionId,
   txId,
@@ -29,7 +29,7 @@ export default function WhopEmbed({
     let stop = false;
     const t = setInterval(async () => {
       try {
-        const r = await checkWhopPayment({ data: { txId } });
+        const r = await checkWhopPayment({ data: { txId, ...(sessionId.startsWith("ch_") ? { sessionId } : {}) } });
         if (!stop && r.paid) {
           stop = true;
           setOpen(false);
@@ -43,7 +43,7 @@ export default function WhopEmbed({
       stop = true;
       clearInterval(t);
     };
-  }, [open, txId, onDone]);
+  }, [open, txId, sessionId, onDone]);
 
   return (
     <>
@@ -82,7 +82,7 @@ export default function WhopEmbed({
             {hosted ? <>
               {!loaded && <div className="absolute inset-x-0 top-1/2 grid place-items-center"><Loader2 className="size-6 animate-spin" /></div>}
               <iframe title="Secure wallet checkout" src={url} onLoad={() => setLoaded(true)} allow="payment *; publickey-credentials-get *" className="min-h-[600px] w-full border-0" />
-            </> : txId ? <Suspense fallback={<div className="grid min-h-56 place-items-center"><Loader2 className="size-6 animate-spin" /></div>}><WhopCardFields txId={txId} email={email} onDone={() => { setOpen(false); onDone?.(); }} /></Suspense> : <p role="alert" className="p-5 text-sm">Choose a membership plan before paying.</p>}
+            </>  : sessionId.startsWith("ch_") ? <Suspense fallback={<div className="grid min-h-56 place-items-center"><Loader2 className="size-6 animate-spin" /></div>}><div className="min-h-[560px] bg-white"><WhopCheckoutEmbed sessionId={sessionId} theme="light" {...(email ? { prefill: { email } } : {})} {...(txId ? { returnUrl: `${window.location.origin}/pay/${txId}?whop=return` } : {})} onComplete={() => { setOpen(false); onDone?.(); }} fallback={<div className="grid min-h-56 place-items-center"><Loader2 className="size-6 animate-spin text-neutral-500" /></div>} /></div></Suspense> : <p role="alert" className="p-5 text-sm">Choose a membership plan before paying.</p>}
           </div>
         </DialogContent>
       </Dialog>

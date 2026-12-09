@@ -26,6 +26,7 @@ import {
   syncTransaction,
   type PayPlan,
   startCardCheckout,
+  startCardSession,
   rememberCardTx,
   syncCardPayment,
   syncPayPalPayment,
@@ -337,12 +338,12 @@ export function SubscribeModal({
       return;
     }
     if (method === "card") {
-      // Card uses our custom form with isolated Whop card fields.
+      // Card uses Whop's own embedded checkout (their fields and design).
       try {
         const tx = await createPaymentIntent({ userId: user.id, plan, method, currency: country.currency, amount: localPrice });
         liveTx.current = tx;
-        rememberCardTx(String(tx.id));
-        setCardSession(String(tx.id));
+        const session = await startCardSession(tx, user.email ?? undefined);
+        setCardSession(session.sessionId);
         setPhase("card");
         setStatus("Tap Pay with card below to pay securely.");
       } catch (err) {

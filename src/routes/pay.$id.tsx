@@ -3,7 +3,7 @@ import { MomoPayButton, momoFailState } from "@/components/auth/MomoPayButton";
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { CreditCard, Loader2, ShieldCheck, Smartphone, Wallet } from "lucide-react";
-import { getTx, startMobileMoney, syncTransaction, startCardSession, syncCardPayment, syncPayPalPayment, startCustomCard } from "@/lib/payments";
+import { getTx, startMobileMoney, syncTransaction, startCardSession, syncCardPayment, syncPayPalPayment } from "@/lib/payments";
 import { formatMoney, isValidMsisdn } from "@/lib/relworx";
 import { countryByCurrency } from "@/lib/countries";
 import type { Row } from "@/lib/fdb";
@@ -153,7 +153,7 @@ function PayPage() {
     setPhase("waiting");
     setStatus("Loading the secure payment form…");
     try {
-      setWhopUrl(method === "card" ? await startCustomCard(tx) : (await startCardSession(tx)).sessionId);
+      setWhopUrl((await startCardSession(tx)).sessionId);
       setStatus("Complete the payment in the secure form below.");
     } catch (err) {
       started.current = false;
