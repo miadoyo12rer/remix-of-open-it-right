@@ -66,3 +66,5 @@
 
 ## Luganda page
 - [x] VJ strip in one swipeable row under the hero, genre pills under it, poster grid with VJ tags; verified in the preview.
+
+- [x] Luganda: VJ tag back in the upper-left corner of each poster (it had moved under the title); verified in the preview
