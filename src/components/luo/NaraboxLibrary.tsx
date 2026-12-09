@@ -215,6 +215,11 @@ function Poster({ item, first }: { item: MixedTitle; first: boolean }) {
         ) : (
           <div className="grid size-full place-items-center px-2 text-center text-xs text-muted-foreground">{item.title}</div>
         )}
+        {tag && (
+          <span className={`absolute left-0 top-0 z-10 max-w-[86%] truncate rounded-br-lg bg-gradient-to-r px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wide text-white shadow-[0_2px_8px_-2px_rgba(0,0,0,0.7)] sm:text-[10px] ${tag.gradient}`}>
+            {tag.name}
+          </span>
+        )}
         <span className="absolute right-1 top-1 rounded bg-brand px-1.5 py-0.5 text-[10px] font-black uppercase text-brand-foreground">
           {item.kind === "series" ? "Series" : "Movie"}
         </span>
@@ -224,11 +229,6 @@ function Poster({ item, first }: { item: MixedTitle; first: boolean }) {
       </div>
       <p className="mt-2 truncate text-[13px] text-muted-foreground group-hover:text-foreground">{item.title}</p>
       <p className="truncate text-[11px] text-muted-foreground/70">{[item.year, item.genre.join(", ")].filter(Boolean).join(" · ")}</p>
-      {tag && (
-        <span className={`mt-1 inline-block max-w-full truncate rounded px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wide text-white bg-gradient-to-r ${tag.gradient}`}>
-          {tag.name}
-        </span>
-      )}
     </>
   );
   const tour = first ? { "data-tour": "first-poster" } : {};
