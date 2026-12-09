@@ -79,7 +79,7 @@ export function NaraboxLibrary({ vj = "" }: { vj?: string }) {
 
   return (
     <section className="mt-6 space-y-5">
-      <LugandaHero items={all.filter((t) => t.poster).slice(0, 8)} />
+      <LugandaHero items={all.filter((t) => t.poster && vjKey(t.vj)).slice(0, 8)} />
 
       <div className="space-y-2.5">
         <div className="flex items-baseline justify-between gap-3">
@@ -119,7 +119,7 @@ export function NaraboxLibrary({ vj = "" }: { vj?: string }) {
 
       <div className="space-y-2">
         <h2 className="text-base font-semibold text-foreground sm:text-lg">Genre</h2>
-        <div className="flex flex-wrap gap-x-1 gap-y-1.5">
+        <div className="scrollbar-none flex gap-1 overflow-x-auto whitespace-nowrap pb-1">
           <GenrePill label="All" active={genre === ""} onPick={() => setGenre("")} />
           {genreNames.map((g) => {
             const key = g.toLowerCase().trim();
@@ -198,7 +198,7 @@ function GenrePill({ label, active, onPick }: { label: string; active: boolean; 
       type="button"
       onClick={onPick}
       aria-pressed={active}
-      className={`rounded-full px-2.5 py-0.5 text-sm transition ${active ? "bg-foreground font-semibold text-background" : "text-foreground/80 hover:text-foreground"}`}
+      className={`shrink-0 rounded-full px-2.5 py-0.5 text-sm transition ${active ? "bg-foreground font-semibold text-background" : "text-foreground/80 hover:text-foreground"}`}
     >
       {label}
     </button>
@@ -272,7 +272,10 @@ function LugandaHero({ items }: { items: MixedTitle[] }) {
               <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4">
                 <div className="min-w-0">
                   <p className="truncate text-base font-semibold text-white sm:text-lg">{item.title}</p>
-                  <p className="text-sm text-white/80">{[item.year, tag?.name].filter(Boolean).join(" · ")}</p>
+                  <div className="mt-1 flex items-center gap-2 text-sm text-white/80">
+                    {item.year && <span>{item.year}</span>}
+                    {tag && <span className={`truncate rounded px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wide text-white bg-gradient-to-r ${tag.gradient}`}>{tag.name}</span>}
+                  </div>
                 </div>
                 <span className="shrink-0 bg-red-600 px-2 py-1 text-xs font-bold uppercase text-white">{item.kind === "series" ? "Series" : "Movie"}</span>
               </div>
