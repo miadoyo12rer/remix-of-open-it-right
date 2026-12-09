@@ -51,7 +51,7 @@ export default function WhopEmbed({
       <div className="relative overflow-hidden rounded-md bg-white">
         {!loaded && <div className="absolute inset-0 grid place-items-center"><Loader2 className="size-6 animate-spin text-neutral-500" /></div>}
         {/* Whop's hosted checkout: the SDK embed page shows "no longer available" for this Whop account. */}
-        <iframe title="Whop secure checkout" src={url} onLoad={() => setLoaded(true)} allow="payment *; publickey-credentials-get *; clipboard-write" className="h-[640px] w-full border-0" />
+        <iframe title="Whop secure checkout" src={url} onLoad={() => setLoaded(true)} allow="payment *; publickey-credentials-get *; clipboard-write" scrolling="no" className="block h-[1140px] w-full border-0" />
       </div>
     );
   }

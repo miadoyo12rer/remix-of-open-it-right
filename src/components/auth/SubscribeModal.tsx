@@ -384,7 +384,7 @@ export function SubscribeModal({
       {open && <div aria-hidden className="fixed inset-0 z-40 bg-background/70 backdrop-blur-sm" />}
       <DialogContent
         onInteractOutside={(e) => e.preventDefault()}
-        className="max-h-[86dvh] w-[calc(100vw-1rem)] max-w-[330px] overflow-hidden rounded-[22px] border-0 bg-plan-surface bg-plan-gradient p-0 text-plan-foreground shadow-2xl sm:max-w-[760px] sm:rounded-lg">
+        className={`max-h-[86dvh] w-[calc(100vw-1rem)] ${method === "card" ? "" : "max-w-[330px]"} overflow-hidden rounded-[22px] border-0 bg-plan-surface bg-plan-gradient p-0 text-plan-foreground shadow-2xl ${method === "card" ? "max-w-[440px] sm:max-w-[920px]" : "sm:max-w-[760px]"} sm:rounded-lg`}>
         <DialogHeader className="sr-only">
           <DialogTitle>Choose your membership</DialogTitle>
         </DialogHeader>
@@ -401,7 +401,7 @@ export function SubscribeModal({
           </div>
         </div>
 
-        <div className="grid min-w-0 gap-0 max-h-[calc(86dvh-52px)] overflow-y-auto overscroll-contain md:grid-cols-[1fr_260px]">
+        <div className={`grid min-w-0 gap-0 max-h-[calc(86dvh-52px)] overflow-y-auto overscroll-contain ${method === "card" ? "md:grid-cols-[1fr_420px]" : "md:grid-cols-[1fr_260px]"}`}>
           <div className="min-w-0 p-2.5 sm:p-5">
 
             {customPlan ? (
@@ -621,7 +621,7 @@ export function SubscribeModal({
                 </div>
               )}
 
-              {qr && (phase === "idle" || phase === "card") && (
+              {qr && method !== "card" && (phase === "idle" || phase === "card") && (
                 <>
                   <div className="mt-4 hidden rounded-2xl bg-white/80 p-3 text-center ring-1 ring-black/5 md:block">
                     <img src={qr} alt="Scan to pay on your phone" className="mx-auto size-[150px]" />
