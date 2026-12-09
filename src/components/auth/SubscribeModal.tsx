@@ -99,6 +99,8 @@ export function SubscribeModal({
   const [qr, setQr] = useState("");
   const [showScan, setShowScan] = useState(false);
   const [method, setMethod] = useState<ModalMethod>("mobile_money");
+  /** Card, Apple Pay and Google Pay all pay inside Whop's on-page checkout. */
+  const isWhop = method === "card" || method === "apple_pay" || method === "google_pay";
   const [whopUrl, setWhopUrl] = useState("");
   const [cardSession, setCardSession] = useState("");
   const geoQ = useQuery({
@@ -241,7 +243,7 @@ export function SubscribeModal({
 
   /** Card: load Whop's embedded checkout as soon as Card is selected. */
   useEffect(() => {
-    if (!open || !user || method !== "card" || phase !== "idle") return;
+    if (!open || !user || !isWhop || phase !== "idle") return;
     void payCard();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, user?.id, method, phase, plan.id, country.currency, localPrice]);
@@ -337,15 +339,15 @@ export function SubscribeModal({
       }
       return;
     }
-    if (method === "card") {
-      // Card opens Whop's one-click checkout page; payment is confirmed in the background.
+    if (isWhop) {
+      // Card, Apple Pay and Google Pay use Whop's on-page checkout; payment is confirmed in the background.
       try {
         const tx = await createPaymentIntent({ userId: user.id, plan, method, currency: country.currency, amount: localPrice });
         liveTx.current = tx;
         const session = await startCardSession(tx, user.email ?? undefined);
         setCardSession(session.sessionId);
         setPhase("card");
-        setStatus("Tap Pay with card to open Whop's secure one-click checkout.");
+        setStatus("Pay with Apple Pay, Google Pay or card below.");
       } catch (err) {
         setPhase("failed");
         setStatus(err instanceof Error ? err.message : "Could not start the card payment.");
@@ -384,7 +386,7 @@ export function SubscribeModal({
       {open && <div aria-hidden className="fixed inset-0 z-40 bg-background/70 backdrop-blur-sm" />}
       <DialogContent
         onInteractOutside={(e) => e.preventDefault()}
-        className="max-h-[86dvh] w-[calc(100vw-1rem)] max-w-[330px] overflow-hidden rounded-[22px] border-0 bg-plan-surface bg-plan-gradient p-0 text-plan-foreground shadow-2xl sm:max-w-[760px] sm:rounded-lg">
+        className={`w-[calc(100vw-1rem)] overflow-hidden rounded-[22px] border-0 bg-plan-surface bg-plan-gradient p-0 text-plan-foreground shadow-2xl sm:rounded-lg ${isWhop ? "max-h-[92dvh] max-w-[460px] sm:max-w-[900px]" : "max-h-[86dvh] max-w-[330px] sm:max-w-[760px]"}`}>
         <DialogHeader className="sr-only">
           <DialogTitle>Choose your membership</DialogTitle>
         </DialogHeader>
@@ -401,7 +403,7 @@ export function SubscribeModal({
           </div>
         </div>
 
-        <div className={`grid min-w-0 gap-0 max-h-[calc(86dvh-52px)] overflow-y-auto overscroll-contain md:grid-cols-[1fr_260px]`}>
+        <div className={`grid min-w-0 gap-0 overflow-y-auto overscroll-contain ${isWhop ? "max-h-[calc(92dvh-52px)] md:grid-cols-[1fr_440px]" : "max-h-[calc(86dvh-52px)] md:grid-cols-[1fr_260px]"}`}>
           <div className="min-w-0 p-2.5 sm:p-5">
 
             {customPlan ? (
@@ -606,7 +608,7 @@ export function SubscribeModal({
                 </p>
               )}
 
-              {phase === "card" && whopUrl && method !== "card" && (
+              {phase === "card" && whopUrl && !isWhop && (
                 <div className="mt-3 rounded-2xl bg-white/80 p-4 text-center ring-1 ring-black/10">
                   <Loader2 className="mx-auto size-5 animate-spin opacity-60" />
                   <p className="mt-2 text-[12px] font-semibold">Waiting for your payment…</p>
@@ -621,7 +623,7 @@ export function SubscribeModal({
                 </div>
               )}
 
-              {qr && method !== "card" && (phase === "idle" || phase === "card") && (
+              {qr && !isWhop && (phase === "idle" || phase === "card") && (
                 <>
                   <div className="mt-4 hidden rounded-2xl bg-white/80 p-3 text-center ring-1 ring-black/5 md:block">
                     <img src={qr} alt="Scan to pay on your phone" className="mx-auto size-[150px]" />
@@ -724,7 +726,7 @@ export function SubscribeModal({
                   }}
                 />
               )}
-              {method === "card" && cardSession && phase === "card" && (
+              {isWhop && cardSession && phase === "card" && (
                 <Suspense fallback={<Loader2 className="mx-auto size-5 animate-spin opacity-60" />}>
                   <div>
                     <WhopEmbed
@@ -739,7 +741,7 @@ export function SubscribeModal({
                   </div>
                 </Suspense>
               )}
-              {method === "card" && phase === "waiting" && !cardSession && (
+              {isWhop && phase === "waiting" && !cardSession && (
                 <Loader2 className="mx-auto size-5 animate-spin opacity-60" />
               )}
               {method === "mobile_money" ? (
@@ -752,7 +754,7 @@ export function SubscribeModal({
                     if (phase === "idle" || phase === "failed" || phase === "phone") void pay();
                   }}
                 />
-              ) : method !== "paypal" && (method !== "card" || phase === "failed") && <button
+              ) : method !== "paypal" && (!isWhop || phase === "failed") && <button
                 type="button"
                 disabled={phase === "waiting" || phase === "done"}
                 onClick={() => {

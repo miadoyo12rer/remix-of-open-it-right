@@ -290,7 +290,7 @@ function PayPage() {
             )}
 
             {whopUrl && whopUrl !== "return" && phase !== "done" && (
-<div className="mt-4"><Suspense fallback={<div className="grid min-h-11 animate-pulse place-items-center text-xs font-semibold">Loading card payment…</div>}><WhopEmbed sessionId={whopUrl} txId={id} hosted={method !== "card"} onDone={() => { setPhase("waiting"); setStatus("Confirming your card payment…"); }} /></Suspense></div>
+<div className="mt-4"><Suspense fallback={<div className="grid min-h-11 animate-pulse place-items-center text-xs font-semibold">Loading card payment…</div>}><WhopEmbed sessionId={whopUrl} txId={id} hosted={false} onDone={() => { setPhase("waiting"); setStatus("Confirming your card payment…"); }} /></Suspense></div>
             )}
 
             <a

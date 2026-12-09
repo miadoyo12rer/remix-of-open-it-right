@@ -37,6 +37,7 @@ import { Route as SitemapVideosDotxmlRouteImport } from './routes/sitemap-videos
 import { Route as SitemapVjDotxmlRouteImport } from './routes/sitemap-vj[.]xml'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TutorialRouteImport } from './routes/tutorial'
+import { Route as DotwellKnownAppleDeveloperMerchantidDomainAssociationRouteImport } from './routes/[.]well-known/apple-developer-merchantid-domain-association'
 import { Route as ApiDocChatRouteImport } from './routes/api/doc-chat'
 import { Route as ArtistIdRouteImport } from './routes/artist.$id'
 import { Route as CategorySlugRouteImport } from './routes/category.$slug'
@@ -211,6 +212,12 @@ const TutorialRoute = TutorialRouteImport.update({
   path: '/tutorial',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DotwellKnownAppleDeveloperMerchantidDomainAssociationRoute =
+  DotwellKnownAppleDeveloperMerchantidDomainAssociationRouteImport.update({
+    id: '/.well-known/apple-developer-merchantid-domain-association',
+    path: '/.well-known/apple-developer-merchantid-domain-association',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiDocChatRoute = ApiDocChatRouteImport.update({
   id: '/api/doc-chat',
   path: '/api/doc-chat',
@@ -403,6 +410,7 @@ export interface FileRoutesByFullPath {
   '/sitemap-vj.xml': typeof SitemapVjDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tutorial': typeof TutorialRoute
+  '/.well-known/apple-developer-merchantid-domain-association': typeof DotwellKnownAppleDeveloperMerchantidDomainAssociationRoute
   '/api/doc-chat': typeof ApiDocChatRoute
   '/artist/$id': typeof ArtistIdRoute
   '/category/$slug': typeof CategorySlugRoute
@@ -464,6 +472,7 @@ export interface FileRoutesByTo {
   '/sitemap-vj.xml': typeof SitemapVjDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tutorial': typeof TutorialRoute
+  '/.well-known/apple-developer-merchantid-domain-association': typeof DotwellKnownAppleDeveloperMerchantidDomainAssociationRoute
   '/api/doc-chat': typeof ApiDocChatRoute
   '/artist/$id': typeof ArtistIdRoute
   '/category/$slug': typeof CategorySlugRoute
@@ -527,6 +536,7 @@ export interface FileRoutesById {
   '/sitemap-vj.xml': typeof SitemapVjDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tutorial': typeof TutorialRoute
+  '/.well-known/apple-developer-merchantid-domain-association': typeof DotwellKnownAppleDeveloperMerchantidDomainAssociationRoute
   '/api/doc-chat': typeof ApiDocChatRoute
   '/artist/$id': typeof ArtistIdRoute
   '/category/$slug': typeof CategorySlugRoute
@@ -591,6 +601,7 @@ export interface FileRouteTypes {
     | '/sitemap-vj.xml'
     | '/sitemap.xml'
     | '/tutorial'
+    | '/.well-known/apple-developer-merchantid-domain-association'
     | '/api/doc-chat'
     | '/artist/$id'
     | '/category/$slug'
@@ -652,6 +663,7 @@ export interface FileRouteTypes {
     | '/sitemap-vj.xml'
     | '/sitemap.xml'
     | '/tutorial'
+    | '/.well-known/apple-developer-merchantid-domain-association'
     | '/api/doc-chat'
     | '/artist/$id'
     | '/category/$slug'
@@ -714,6 +726,7 @@ export interface FileRouteTypes {
     | '/sitemap-vj.xml'
     | '/sitemap.xml'
     | '/tutorial'
+    | '/.well-known/apple-developer-merchantid-domain-association'
     | '/api/doc-chat'
     | '/artist/$id'
     | '/category/$slug'
@@ -777,6 +790,7 @@ export interface RootRouteChildren {
   SitemapVjDotxmlRoute: typeof SitemapVjDotxmlRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TutorialRoute: typeof TutorialRoute
+  DotwellKnownAppleDeveloperMerchantidDomainAssociationRoute: typeof DotwellKnownAppleDeveloperMerchantidDomainAssociationRoute
   ApiDocChatRoute: typeof ApiDocChatRoute
   ArtistIdRoute: typeof ArtistIdRoute
   CategorySlugRoute: typeof CategorySlugRoute
@@ -1005,6 +1019,13 @@ declare module '@tanstack/react-router' {
       path: '/tutorial'
       fullPath: '/tutorial'
       preLoaderRoute: typeof TutorialRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.well-known/apple-developer-merchantid-domain-association': {
+      id: '/.well-known/apple-developer-merchantid-domain-association'
+      path: '/.well-known/apple-developer-merchantid-domain-association'
+      fullPath: '/.well-known/apple-developer-merchantid-domain-association'
+      preLoaderRoute: typeof DotwellKnownAppleDeveloperMerchantidDomainAssociationRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/doc-chat': {
@@ -1275,6 +1296,8 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapVjDotxmlRoute: SitemapVjDotxmlRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TutorialRoute: TutorialRoute,
+  DotwellKnownAppleDeveloperMerchantidDomainAssociationRoute:
+    DotwellKnownAppleDeveloperMerchantidDomainAssociationRoute,
   ApiDocChatRoute: ApiDocChatRoute,
   ArtistIdRoute: ArtistIdRoute,
   CategorySlugRoute: CategorySlugRoute,

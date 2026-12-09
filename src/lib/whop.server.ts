@@ -153,3 +153,32 @@ export async function whopPaymentState(txId: string, sessionId?: string): Promis
   }
   return { state: "pending", paymentId: null, message: "Waiting for payment" };
 }
+
+type WhopDomain = { id: string; domain: string; apple_pay?: { state?: string } | null };
+const domainChecked = new Map<string, { state: string; at: number }>();
+
+/**
+ * Makes sure the buyer's site is registered with Whop for Apple Pay (which also
+ * unlocks Google Pay and PayPal buttons). Registers it once, re-checks when Apple
+ * could not verify it yet. The association file is served by our own route.
+ */
+export async function ensureWhopDomain(host: string): Promise<string> {
+  const hit = domainChecked.get(host);
+  if (hit && (hit.state === "ready" || Date.now() - hit.at < 5 * 60_000)) return hit.state;
+  const account = paymentKey("WHOP_COMPANY_ID") ?? "";
+  const list = await whopCall<{ data?: WhopDomain[] }>(`/domains?account_id=${account}&first=100`);
+  let dom = (list.data ?? []).find((d) => d.domain.toLowerCase() === host);
+  if (!dom) {
+    dom = await whopCall<WhopDomain>("/domains", {
+      method: "POST",
+      body: JSON.stringify({ account_id: account, domain: host, apple_pay: {} }),
+    });
+  } else if (!dom.apple_pay) {
+    dom = await whopCall<WhopDomain>(`/domains/${dom.id}`, { method: "PATCH", body: JSON.stringify({ apple_pay: {} }) });
+  } else if (dom.apple_pay.state !== "ready") {
+    dom = await whopCall<WhopDomain>(`/domains/${dom.id}/check`, { method: "POST", body: "{}" });
+  }
+  const state = dom.apple_pay?.state ?? "pending";
+  domainChecked.set(host, { state, at: Date.now() });
+  return state;
+}

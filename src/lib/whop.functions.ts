@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { createWhopCheckout, whopPaymentState } from "./whop.server";
+import { createWhopCheckout, ensureWhopDomain, whopPaymentState } from "./whop.server";
 
 const startSchema = z.object({
   txId: z.string().min(1),
@@ -64,5 +64,19 @@ export const checkWhopPayment = createServerFn({ method: "POST" })
     } catch (err) {
       console.error("[whop] payment check failed", err);
       return { paid: false, failed: false, paymentId: null, message: "Waiting for payment" };
+    }
+  });
+
+/** Registers the buyer's site with Whop so Apple Pay / Google Pay buttons can show on it. */
+export const prepareWhopWallets = createServerFn({ method: "POST" })
+  .inputValidator((data) => z.object({ origin: z.string().url().max(200) }).parse(data))
+  .handler(async ({ data }) => {
+    const host = new URL(data.origin).hostname.toLowerCase();
+    if (host === "localhost" || !host.includes(".")) return { state: "skipped" };
+    try {
+      return { state: await ensureWhopDomain(host) };
+    } catch (err) {
+      console.error("[whop] domain setup failed", err);
+      return { state: "error" };
     }
   });
