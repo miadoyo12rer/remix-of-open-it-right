@@ -4,8 +4,8 @@ import { canCutOver, recordRow, type StoredRecord } from "./database-rules";
 
 import { paymentKey } from "./payment-keys.server";
 
-/** Server-only database key: env var first, then the key kept in server code. */
-const serviceKey = () => paymentKey("DATABASE_SERVICE_KEY") || process.env["SUPABASE_SERVICE_ROLE_KEY"];
+/** Server-only database key: this backend's own service key first, then the key kept in server code (old remixes). */
+const serviceKey = () => process.env["SUPABASE_SERVICE_ROLE_KEY"] || paymentKey("DATABASE_SERVICE_KEY");
 
 /** Called only inside server handlers. No Supabase Auth session is created. */
 export function databaseClient(privileged = false) {
