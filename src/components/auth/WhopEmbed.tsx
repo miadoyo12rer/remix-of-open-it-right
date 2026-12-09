@@ -1,12 +1,11 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { CreditCard, Loader2, X, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { CardLogo } from "@/components/auth/PaymentLogos";
 import { checkWhopPayment } from "@/lib/whop.functions";
-const WhopInlineCheckout = lazy(() => import("./WhopInlineCheckout"));
 
-/** Card payments use Whop's own embedded checkout (their fields and design); wallets use the hosted page. */
+/** Card payments open Whop's one-click checkout page in a new tab; wallets use the hosted page in a dialog. */
 export default function WhopEmbed({
   sessionId,
   txId,
@@ -21,7 +20,7 @@ export default function WhopEmbed({
   onDone?: () => void;
 }) {
   const inline = !hosted && sessionId.startsWith("ch_");
-  const [open, setOpen] = useState(inline);
+  const [open, setOpen] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const url = sessionId.startsWith("http") ? sessionId : `https://whop.com/checkout/${sessionId}/`;
 
@@ -47,11 +46,26 @@ export default function WhopEmbed({
   }, [open, txId, sessionId, onDone]);
 
   if (inline) {
-    // Whop's own checkout sits right here on the page: their fields, wallets and one-click pay.
+    // Whop's one-click checkout opens on Whop's own page; this page keeps checking for the payment.
     return (
-      <Suspense fallback={<div className="grid min-h-56 place-items-center"><Loader2 className="size-6 animate-spin" /></div>}>
-        <WhopInlineCheckout configId={sessionId} returnUrl={txId ? `${window.location.origin}/pay/${txId}?whop=return` : undefined} onDone={() => { setOpen(false); onDone?.(); }} />
-      </Suspense>
+      <div className="space-y-2">
+        <Button
+          type="button"
+          onClick={() => {
+            window.open(url, "_blank", "noopener");
+            setOpen(true);
+          }}
+          aria-label="Pay with card"
+          className="flex min-h-12 w-full items-center justify-center gap-2.5 overflow-hidden rounded-md bg-plan-button bg-plan-cta px-4 text-[15px] font-extrabold text-plan-foreground transition hover:brightness-105"
+        >
+          <CreditCard className="size-5 shrink-0" />
+          <span>{open ? "Open card checkout again" : "Pay with card"}</span>
+          <span className="ml-1 hidden shrink-0 items-center rounded bg-background px-1 py-0.5 min-[360px]:inline-flex"><CardLogo /></span>
+        </Button>
+        <p className="flex items-center justify-center gap-1.5 text-center text-[11px] opacity-70">
+          {open ? <><Loader2 className="size-3.5 animate-spin" /> Finish paying in the Whop tab — we'll confirm it here automatically.</> : <><ShieldCheck className="size-3.5" /> One-click secure checkout by Whop</>}
+        </p>
+      </div>
     );
   }
 
