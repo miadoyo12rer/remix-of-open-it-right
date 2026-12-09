@@ -20,7 +20,8 @@ export default function WhopEmbed({
   email?: string | undefined;
   onDone?: () => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const inline = !hosted && sessionId.startsWith("ch_");
+  const [open, setOpen] = useState(inline);
   const [loaded, setLoaded] = useState(false);
   const url = sessionId.startsWith("http") ? sessionId : `https://whop.com/checkout/${sessionId}/`;
 
@@ -44,6 +45,15 @@ export default function WhopEmbed({
       clearInterval(t);
     };
   }, [open, txId, sessionId, onDone]);
+
+  if (inline) {
+    // Whop's own checkout sits right here on the page: their fields, wallets and one-click pay.
+    return (
+      <Suspense fallback={<div className="grid min-h-56 place-items-center"><Loader2 className="size-6 animate-spin" /></div>}>
+        <WhopCheckoutEmbed sessionId={sessionId} theme="system" {...(email ? { prefill: { email } } : {})} {...(txId ? { returnUrl: `${window.location.origin}/pay/${txId}?whop=return` } : {})} onComplete={() => { setOpen(false); onDone?.(); }} fallback={<div className="grid min-h-56 place-items-center"><Loader2 className="size-6 animate-spin" /></div>} />
+      </Suspense>
+    );
+  }
 
   return (
     <>
