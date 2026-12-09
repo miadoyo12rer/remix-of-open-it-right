@@ -1,0 +1,1 @@
+- API media endpoints call sibling media route handlers in-process, never fetch the site origin. Why: a Cloudflare Worker fetching its own hostname gets 522.
