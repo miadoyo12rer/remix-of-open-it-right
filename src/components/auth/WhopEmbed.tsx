@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { CreditCard, Loader2, X, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { CardLogo } from "@/components/auth/PaymentLogos";
 import { checkWhopPayment } from "@/lib/whop.functions";
+const WhopInlineCheckout = lazy(() => import("./WhopInlineCheckout"));
 
 /** Card payments use Whop's own embedded checkout (their fields and design); wallets use the hosted page. */
 export default function WhopEmbed({
@@ -48,11 +49,9 @@ export default function WhopEmbed({
   if (inline) {
     // Whop's own checkout sits right here on the page: their fields, wallets and one-click pay.
     return (
-      <div className="relative overflow-hidden rounded-md bg-white">
-        {!loaded && <div className="absolute inset-0 grid place-items-center"><Loader2 className="size-6 animate-spin text-neutral-500" /></div>}
-        {/* Whop's hosted checkout: the SDK embed page shows "no longer available" for this Whop account. */}
-        <iframe title="Whop secure checkout" src={url} onLoad={() => setLoaded(true)} allow="payment *; publickey-credentials-get *; clipboard-write" scrolling="no" className="block h-[1140px] w-full border-0" />
-      </div>
+      <Suspense fallback={<div className="grid min-h-56 place-items-center"><Loader2 className="size-6 animate-spin" /></div>}>
+        <WhopInlineCheckout configId={sessionId} returnUrl={txId ? `${window.location.origin}/pay/${txId}?whop=return` : undefined} onDone={() => { setOpen(false); onDone?.(); }} />
+      </Suspense>
     );
   }
 

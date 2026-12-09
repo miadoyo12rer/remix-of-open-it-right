@@ -37,6 +37,7 @@ import { Route as SitemapVideosDotxmlRouteImport } from './routes/sitemap-videos
 import { Route as SitemapVjDotxmlRouteImport } from './routes/sitemap-vj[.]xml'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TutorialRouteImport } from './routes/tutorial'
+import { Route as ZzWhopTestRouteImport } from './routes/zz-whop-test'
 import { Route as ApiDocChatRouteImport } from './routes/api/doc-chat'
 import { Route as ArtistIdRouteImport } from './routes/artist.$id'
 import { Route as CategorySlugRouteImport } from './routes/category.$slug'
@@ -209,6 +210,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const TutorialRoute = TutorialRouteImport.update({
   id: '/tutorial',
   path: '/tutorial',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ZzWhopTestRoute = ZzWhopTestRouteImport.update({
+  id: '/zz-whop-test',
+  path: '/zz-whop-test',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiDocChatRoute = ApiDocChatRouteImport.update({
@@ -403,6 +409,7 @@ export interface FileRoutesByFullPath {
   '/sitemap-vj.xml': typeof SitemapVjDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tutorial': typeof TutorialRoute
+  '/zz-whop-test': typeof ZzWhopTestRoute
   '/api/doc-chat': typeof ApiDocChatRoute
   '/artist/$id': typeof ArtistIdRoute
   '/category/$slug': typeof CategorySlugRoute
@@ -464,6 +471,7 @@ export interface FileRoutesByTo {
   '/sitemap-vj.xml': typeof SitemapVjDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tutorial': typeof TutorialRoute
+  '/zz-whop-test': typeof ZzWhopTestRoute
   '/api/doc-chat': typeof ApiDocChatRoute
   '/artist/$id': typeof ArtistIdRoute
   '/category/$slug': typeof CategorySlugRoute
@@ -527,6 +535,7 @@ export interface FileRoutesById {
   '/sitemap-vj.xml': typeof SitemapVjDotxmlRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/tutorial': typeof TutorialRoute
+  '/zz-whop-test': typeof ZzWhopTestRoute
   '/api/doc-chat': typeof ApiDocChatRoute
   '/artist/$id': typeof ArtistIdRoute
   '/category/$slug': typeof CategorySlugRoute
@@ -591,6 +600,7 @@ export interface FileRouteTypes {
     | '/sitemap-vj.xml'
     | '/sitemap.xml'
     | '/tutorial'
+    | '/zz-whop-test'
     | '/api/doc-chat'
     | '/artist/$id'
     | '/category/$slug'
@@ -652,6 +662,7 @@ export interface FileRouteTypes {
     | '/sitemap-vj.xml'
     | '/sitemap.xml'
     | '/tutorial'
+    | '/zz-whop-test'
     | '/api/doc-chat'
     | '/artist/$id'
     | '/category/$slug'
@@ -714,6 +725,7 @@ export interface FileRouteTypes {
     | '/sitemap-vj.xml'
     | '/sitemap.xml'
     | '/tutorial'
+    | '/zz-whop-test'
     | '/api/doc-chat'
     | '/artist/$id'
     | '/category/$slug'
@@ -777,6 +789,7 @@ export interface RootRouteChildren {
   SitemapVjDotxmlRoute: typeof SitemapVjDotxmlRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TutorialRoute: typeof TutorialRoute
+  ZzWhopTestRoute: typeof ZzWhopTestRoute
   ApiDocChatRoute: typeof ApiDocChatRoute
   ArtistIdRoute: typeof ArtistIdRoute
   CategorySlugRoute: typeof CategorySlugRoute
@@ -1005,6 +1018,13 @@ declare module '@tanstack/react-router' {
       path: '/tutorial'
       fullPath: '/tutorial'
       preLoaderRoute: typeof TutorialRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/zz-whop-test': {
+      id: '/zz-whop-test'
+      path: '/zz-whop-test'
+      fullPath: '/zz-whop-test'
+      preLoaderRoute: typeof ZzWhopTestRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/doc-chat': {
@@ -1275,6 +1295,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapVjDotxmlRoute: SitemapVjDotxmlRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TutorialRoute: TutorialRoute,
+  ZzWhopTestRoute: ZzWhopTestRoute,
   ApiDocChatRoute: ApiDocChatRoute,
   ArtistIdRoute: ArtistIdRoute,
   CategorySlugRoute: CategorySlugRoute,
