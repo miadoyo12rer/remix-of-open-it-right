@@ -623,7 +623,7 @@ export function SubscribeModal({
                 </div>
               )}
 
-              {qr && !isWhop && (phase === "idle" || phase === "card") && (
+              {qr && (phase === "idle" || phase === "card") && (
                 <>
                   <div className="mt-4 hidden rounded-2xl bg-white/80 p-3 text-center ring-1 ring-black/5 md:block">
                     <img src={qr} alt="Scan to pay on your phone" className="mx-auto size-[150px]" />
