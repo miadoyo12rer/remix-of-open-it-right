@@ -91,18 +91,18 @@ export function TesoHome({ vj = "" }: { vj?: string }) {
     <div>
       <section className="relative mt-4 overflow-hidden rounded-3xl bg-card ring-1 ring-border">
         {hero ? (
-          <div key={hero.id} className="relative grid min-h-[340px] animate-in fade-in duration-700 md:min-h-[420px] md:grid-cols-[1fr_280px]">
+          <div key={hero.id} className="relative grid min-h-[200px] animate-in fade-in duration-700 md:min-h-[420px] md:grid-cols-[1fr_280px]">
             <TesoImg src={hero.poster_url} alt="" eager className="absolute inset-0 size-full scale-110 object-cover opacity-40 blur-2xl" />
             <div className="absolute inset-0 bg-gradient-to-r from-background via-background/80 to-transparent" />
-            <div className="relative flex flex-col justify-end gap-3 p-6 md:p-10">
-              <span className="w-fit rounded-full bg-brand/20 px-3 py-1 text-[11px] font-black uppercase tracking-widest text-brand">Teso featured · {hero.vj_name}</span>
-              <h1 className="text-3xl font-black leading-tight text-foreground md:text-5xl">{hero.title.trim()}</h1>
-              <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                <Star className="size-4 fill-current text-brand" /> {tesoRating(hero)} · {tesoYear(hero)} · {tesoGenres(hero).slice(0, 3).join(", ")}
+            <div className="relative flex flex-col justify-end gap-2 p-4 md:gap-3 md:p-10">
+              <span className="w-fit rounded-full bg-brand/20 px-2 py-0.5 text-[10px] font-black uppercase tracking-widest text-brand md:px-3 md:py-1 md:text-[11px]">Teso featured · {hero.vj_name}</span>
+              <h1 className="text-xl font-black leading-tight text-foreground md:text-5xl">{hero.title.trim()}</h1>
+              <p className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground md:gap-2 md:text-sm">
+                <Star className="size-3 fill-current text-brand md:size-4" /> {tesoRating(hero)} · {tesoYear(hero)} · {tesoGenres(hero).slice(0, 3).join(", ")}
               </p>
-              {hero.description && <p className="line-clamp-3 max-w-xl text-sm text-foreground/80">{hero.description}</p>}
-              <Button asChild size="lg" className="w-fit">
-                <Link to="/teso/t/$id" params={{ id: hero.id }}><Play className="size-4 fill-current" /> Watch now</Link>
+              {hero.description && <p className="line-clamp-1 max-w-xl text-[11px] text-foreground/80 md:line-clamp-3 md:text-sm">{hero.description}</p>}
+              <Button asChild size="sm" className="w-fit md:mt-1 md:h-11 md:px-8 md:text-base">
+                <Link to="/teso/t/$id" params={{ id: hero.id }}><Play className="size-3.5 fill-current md:size-4" /> Watch now</Link>
               </Button>
               <div className="flex gap-1.5 pt-2">
                 {home!.featured.map((f, i) => (
@@ -115,7 +115,7 @@ export function TesoHome({ vj = "" }: { vj?: string }) {
             </div>
           </div>
         ) : (
-          <div className="h-[340px] animate-pulse bg-muted md:h-[420px]" />
+          <div className="h-[200px] animate-pulse bg-muted md:h-[420px]" />
         )}
       </section>
 

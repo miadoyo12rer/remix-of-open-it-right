@@ -26,14 +26,14 @@ export function LuoHero({ items, language }: { items: LuoTitle[]; language: LuoL
 
   return (
     <section aria-label="Featured Luo titles" aria-roledescription="carousel" className="relative overflow-hidden rounded-2xl bg-black ring-1 ring-border">
-      <div className="relative grid min-h-[300px] sm:min-h-[340px] lg:min-h-[380px] lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="relative grid min-h-[190px] sm:min-h-[340px] lg:min-h-[380px] lg:grid-cols-[minmax(0,1fr)_300px]">
         {/* blurred artwork fills the banner */}
         <img key={`bg-${item.id}`} src={art} alt="" aria-hidden className="absolute inset-0 size-full scale-110 object-cover opacity-60 blur-2xl" />
         <img key={`art-${item.id}`} src={art} alt="" aria-hidden className="absolute inset-y-0 right-0 hidden h-full w-[70%] object-cover object-[center_25%] animate-in fade-in duration-700 sm:block lg:right-[300px] lg:w-[55%]" />
         <div className="absolute inset-0 bg-gradient-to-r from-black via-black/80 to-black/10" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent" />
 
-        <div className="relative flex items-end gap-4 p-4 sm:p-6 lg:p-8">
+        <div className="relative flex items-end gap-3 p-3 sm:gap-4 sm:p-6 lg:p-8">
           <Link to={to} params={{ id: item.id }} className="relative hidden w-[130px] shrink-0 overflow-hidden rounded-xl shadow-2xl ring-2 ring-white/20 sm:block lg:w-[160px]">
             <img src={item.poster_url ?? art} alt={item.title} className="aspect-[3/4] w-full object-cover" />
           </Link>
@@ -42,11 +42,11 @@ export function LuoHero({ items, language }: { items: LuoTitle[]; language: LuoL
               {tag && <span className={`rounded-md bg-gradient-to-r px-2 py-0.5 text-[11px] font-black uppercase tracking-wide ${tag.gradient}`}>{tag.name}</span>}
               <span className="rounded-md bg-white/15 px-2 py-0.5 text-[11px] font-bold uppercase">{item.kind === "series" ? "Series" : "Movie"}</span>
             </div>
-            <h2 className="mt-2 line-clamp-2 text-2xl font-black leading-tight sm:text-3xl lg:text-4xl">{item.title}</h2>
-            <p className="mt-1 text-sm text-white/75">{[item.year, item.genre, "Luo translated"].filter(Boolean).join(" · ")}</p>
-            {item.description && <p className="mt-2 line-clamp-2 text-sm text-white/70">{item.description}</p>}
-            <Link to={to} params={{ id: item.id }} className="mt-4 inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-extrabold text-brand-foreground transition hover:brightness-110">
-              <Play className="size-4 fill-current" /> Watch now
+            <h2 className="mt-1.5 line-clamp-2 text-lg font-black leading-tight sm:mt-2 sm:text-3xl lg:text-4xl">{item.title}</h2>
+            <p className="mt-0.5 text-[11px] text-white/75 sm:mt-1 sm:text-sm">{[item.year, item.genre, "Luo translated"].filter(Boolean).join(" · ")}</p>
+            {item.description && <p className="mt-1.5 line-clamp-1 text-[11px] text-white/70 sm:mt-2 sm:line-clamp-2 sm:text-sm">{item.description}</p>}
+            <Link to={to} params={{ id: item.id }} className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-brand px-3.5 py-1.5 text-xs font-extrabold text-brand-foreground transition hover:brightness-110 sm:mt-4 sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm">
+              <Play className="size-3.5 fill-current sm:size-4" /> Watch now
             </Link>
           </div>
         </div>
