@@ -72,3 +72,4 @@
 ## Card payments
 - [x] Pay with card opens Whop's one-click checkout page; payment confirmed automatically.
 - [ ] Owner deploys and (optionally) verifies the site domain in Whop — only needed for Apple Pay inside an embedded form.
+- [x] Card one-click window same size as the mobile money window.

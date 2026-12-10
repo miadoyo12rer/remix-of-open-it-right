@@ -386,7 +386,7 @@ export function SubscribeModal({
       {open && <div aria-hidden className="fixed inset-0 z-40 bg-background/70 backdrop-blur-sm" />}
       <DialogContent
         onInteractOutside={(e) => e.preventDefault()}
-        className={`w-[calc(100vw-1rem)] overflow-hidden rounded-[22px] border-0 bg-plan-surface bg-plan-gradient p-0 text-plan-foreground shadow-2xl sm:rounded-lg ${isWhop ? "max-h-[92dvh] max-w-[460px] sm:max-w-[900px]" : "max-h-[86dvh] max-w-[330px] sm:max-w-[760px]"}`}>
+        className={`w-[calc(100vw-1rem)] overflow-hidden rounded-[22px] border-0 bg-plan-surface bg-plan-gradient p-0 text-plan-foreground shadow-2xl sm:rounded-lg max-h-[86dvh] max-w-[330px] sm:max-w-[760px]`}>
         <DialogHeader className="sr-only">
           <DialogTitle>Choose your membership</DialogTitle>
         </DialogHeader>
@@ -403,7 +403,7 @@ export function SubscribeModal({
           </div>
         </div>
 
-        <div className={`grid min-w-0 gap-0 overflow-y-auto overscroll-contain ${isWhop ? "max-h-[calc(92dvh-52px)] md:grid-cols-[1fr_440px]" : "max-h-[calc(86dvh-52px)] md:grid-cols-[1fr_260px]"}`}>
+        <div className={`grid min-w-0 gap-0 overflow-y-auto overscroll-contain max-h-[calc(86dvh-52px)] md:grid-cols-[1fr_260px]`}>
           <div className="min-w-0 p-2.5 sm:p-5">
 
             {customPlan ? (
