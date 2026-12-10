@@ -12,11 +12,20 @@ export default function WhopInlineCheckout({
   configId,
   returnUrl,
   email,
+  name,
+  phone,
+  country,
   onDone,
 }: {
   configId: string;
   returnUrl?: string | undefined;
   email?: string | undefined;
+  /** What we already know about the buyer, sent to Whop so they only type card details. */
+  name?: string | undefined;
+  /** E.164, e.g. +256700000000 */
+  phone?: string | undefined;
+  /** ISO 3166-1 alpha-2 */
+  country?: string | undefined;
   onDone?: () => void;
 }) {
   const sdk = useMemo(() => loadWhop(), []);
@@ -42,7 +51,17 @@ export default function WhopInlineCheckout({
           </Checkout>
         )}
         <Checkout checkoutConfiguration={configId} {...(returnUrl ? { returnUrl } : {})} onComplete={done} fallback={spinner}>
-          <CheckoutElement className="w-full" {...(email ? { buyerEmail: email } : {})} />
+          <CheckoutElement
+            className="w-full"
+            {...(email ? { buyerEmail: email, lockBuyerEmail: true } : {})}
+            defaultValues={{
+              ...(phone ? { phone } : {}),
+              billingDetails: {
+                ...(name ? { name } : {}),
+                ...(country ? { address: { country } } : {}),
+              },
+            }}
+          />
         </Checkout>
         {error && <p role="alert" className="text-center text-sm">{error}</p>}
       </div>

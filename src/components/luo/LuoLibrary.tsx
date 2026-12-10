@@ -9,6 +9,7 @@ import {
   type LuoTitle,
 } from "@/lib/luo";
 import { matchesVj, vjInfo } from "@/lib/vj";
+import { LuoHero } from "@/components/luo/LuoHero";
 
 export function LuoLibrary({ language, vj = "" }: { language: LuoLanguage; vj?: string }) {
   const q = useQuery({
@@ -80,6 +81,7 @@ export function LuoLibrary({ language, vj = "" }: { language: LuoLanguage; vj?: 
 
   return (
     <div className="space-y-8">
+      {language === "luo" && <LuoHero language={language} items={items.filter((t) => t.poster_url || t.backdrop_url).slice(0, 6)} />}
       {q.isLoading && (
         <div className="grid grid-cols-3 gap-x-2 gap-y-4 sm:grid-cols-4 sm:gap-3 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-8 2xl:grid-cols-9">
           {Array.from({ length: 12 }).map((_, i) => (

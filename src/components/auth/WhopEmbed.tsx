@@ -12,8 +12,14 @@ export default function WhopEmbed({
   txId,
   onDone,
   email,
+  name,
+  phone,
+  country,
   hosted = false,
 }: {
+  name?: string | undefined;
+  phone?: string | undefined;
+  country?: string | undefined;
   sessionId: string;
   hosted?: boolean;
   txId?: string | undefined;
@@ -53,6 +59,9 @@ export default function WhopEmbed({
         <WhopInlineCheckout
           configId={sessionId}
           email={email}
+          name={name}
+          phone={phone}
+          country={country}
           returnUrl={txId ? `${window.location.origin}/pay/${txId}?whop=return` : undefined}
           onDone={() => { setOpen(false); onDone?.(); }}
         />

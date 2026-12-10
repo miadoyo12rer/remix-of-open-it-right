@@ -733,6 +733,9 @@ export function SubscribeModal({
                       sessionId={cardSession}
                       txId={liveTx.current?.id ? String(liveTx.current.id) : undefined}
                       email={user?.email ?? undefined}
+                      name={String(user?.name || profile?.["display_name"] || "").trim() || undefined}
+                      phone={phone ? `+${country.dial}${phone}` : undefined}
+                      country={country.code}
                       onDone={() => {
                         setPhase("waiting");
                         setStatus("Confirming your card payment…");
